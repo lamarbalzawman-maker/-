@@ -1,0 +1,182 @@
+{
+  "name": "IT Support KB - Ingestion",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "425d3436-9368-480f-b9b4-8539df40c342",
+      "name": "Run to Ingest KB",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const articles = [\n  {\n    title: \"Password Reset\",\n    category: \"Accounts & Passwords\",\n    text: \"Password reset: To reset your password, open the company Self-Service Portal and choose 'Reset Password', or contact the IT Service Desk. You must verify your identity via multi-factor authentication (MFA) before a new password is issued. Passwords must be at least 12 characters and include upper and lower case letters, a number and a symbol. Never share your password with anyone, including IT staff.\"\n  },\n  {\n    title: \"Account Lockout After Failed Logins\",\n    category: \"Accounts & Passwords\",\n    text: \"Account lockout: If you enter your password incorrectly several times (5 failed attempts), your account is automatically locked for 30 minutes as a security measure. You can wait 30 minutes and try again, reset your password through the Self-Service Portal, or contact the IT Service Desk to have the lockout cleared after identity verification. Repeated lockouts should be reported so IT can check for suspicious activity.\"\n  },\n  {\n    title: \"Email Access\",\n    category: \"Email\",\n    text: \"Email access: Company email is accessed through Outlook on your laptop or via the webmail portal. Mobile access requires the approved mail app with company MFA enrolled. If you cannot access email, verify your network or VPN connection first, then confirm your password is current. Mailbox storage issues and shared-mailbox access requests are handled by the IT Service Desk.\"\n  },\n  {\n    title: \"VPN Connection\",\n    category: \"Network & VPN\",\n    text: \"VPN connection: To work from home, connect using the approved company VPN client and sign in with your company account and MFA. If the VPN is not connecting: check your internet connection, ensure the VPN client is updated to the latest version, confirm MFA approval on your device, and restart the client. Corporate VPN access is required to reach internal systems and shared drives from outside the office. If it still fails, raise a ticket with the IT Service Desk including any error message shown.\"\n  },\n  {\n    title: \"Software Requests\",\n    category: \"Software\",\n    text: \"Software requests: To request new software, submit a Software Request through the IT Service Desk portal. Include the software name and version, the business justification (why you need it), your department and manager approval, and the device it should be installed on. Only licensed, approved software may be installed. Requests are reviewed for security and licensing compliance before installation.\"\n  },\n  {\n    title: \"Installing Free or Personal Applications\",\n    category: \"Software\",\n    text: \"Installing free applications: Employees may not install free, personal, or unapproved applications on company laptops themselves. Even free software must be requested and approved through the IT Service Desk because it can introduce security or licensing risks. Submit a Software Request and IT will review and install approved applications for you.\"\n  },\n  {\n    title: \"Device Issues\",\n    category: \"Devices & Hardware\",\n    text: \"Device issues: For hardware problems such as a device not powering on, slow performance, a broken screen, or peripheral failures, raise a ticket with the IT Service Desk. Provide the asset tag or serial number, a description of the problem, and when it started. For urgent hardware failures, IT can provide a temporary loaner device where available. Do not attempt internal hardware repairs yourself.\"\n  },\n  {\n    title: \"Cybersecurity - Suspicious Emails and Phishing\",\n    category: \"Cybersecurity\",\n    text: \"Suspicious emails and phishing: If you receive a suspicious or unexpected email, do not click links, open attachments, or reply. Report it using the 'Report Phishing' button in your mail client or forward it to the IT Security team. Delete the message after reporting. Never enter your credentials into a page reached from an unexpected email.\"\n  },\n  {\n    title: \"Cybersecurity - Unexpected MFA Requests\",\n    category: \"Cybersecurity\",\n    text: \"Unexpected MFA requests: If you receive a multi-factor authentication (MFA) or authentication approval request that you did not initiate, do NOT approve it. Deny or ignore the request, because it may mean someone else has your password. Immediately change your password through the Self-Service Portal and report the incident to the IT Security team so they can secure your account.\"\n  },\n  {\n    title: \"IT Support Tickets and Response Times\",\n    category: \"IT Support\",\n    text: \"IT support tickets: Raise a support ticket through the IT Service Desk portal, by email, or by phone for urgent issues. Standard requests are typically resolved within 2 business days. High-priority or business-critical issues are prioritized and addressed faster, usually within a few hours. Response times depend on the priority assigned to the ticket. You can track ticket status in the portal and add updates or attachments at any time.\"\n  }\n];\n\nreturn articles.map(a => ({ json: a }));"
+      },
+      "id": "1c435beb-61fb-4018-afcd-4a349ee5d3f5",
+      "name": "IT Support Knowledge Base",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "it_support_kb",
+          "cachedResultName": "it_support_kb"
+        },
+        "clearStore": true
+      },
+      "id": "acce7262-87fe-4a2f-84c8-3f354b0d48ff",
+      "name": "IT KB Vector Store (Insert)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "9a8e3f6c-62b8-449c-8f73-07332c75adf7",
+      "name": "OpenAI Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1,
+      "position": [
+        464,
+        432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "EBymk5f3aXd56E5f",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "title",
+                "value": "={{ $json.title }}"
+              },
+              {
+                "name": "category",
+                "value": "={{ $json.category }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a9cbc7bc-4ddb-4dab-a1fa-91aa06802a9d",
+      "name": "KB Document Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "id": "076e225d-a975-49b8-b9f9-7e7e60b22647",
+      "name": "Recursive Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        592,
+        640
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run to Ingest KB": {
+      "main": [
+        [
+          {
+            "node": "IT Support Knowledge Base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IT Support Knowledge Base": {
+      "main": [
+        [
+          {
+            "node": "IT KB Vector Store (Insert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "IT KB Vector Store (Insert)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KB Document Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "IT KB Vector Store (Insert)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "KB Document Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0b4251cc-b434-4ebb-91e7-947b1b247f3c",
+  "meta": {
+    "instanceId": "3243dc6a94f270f785383453acf3eef37f34ee306620be748adda882d387ac95"
+  },
+  "nodeGroups": [],
+  "id": "P30vPKzMoVFC3YNp",
+  "tags": []
+}

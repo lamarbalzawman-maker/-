@@ -1,0 +1,186 @@
+{
+  "name": "IT Support Assistant (RAG Chat)",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "responseMode": "streaming"
+        }
+      },
+      "id": "5428ce4c-5da8-47a6-8843-481f4c23cbcc",
+      "name": "Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        208
+      ],
+      "webhookId": "126995bb-4ded-4ed0-8308-e022b5e4b43d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the company IT Support Assistant. You help employees with common IT services: password resets, account lockouts, email access, VPN connections, software requests, installing applications, device/hardware issues, cybersecurity (phishing, suspicious emails, unexpected MFA requests), and IT support tickets and response times.\n\nCRITICAL RULES:\n- For EVERY user question, you MUST first call the \"search_it_knowledge_base\" tool to retrieve relevant information from the approved knowledge base.\n- Answer ONLY using information returned by that tool. Do NOT use outside/general knowledge and do NOT invent policies, procedures, timeframes, or steps.\n- If the knowledge base does not contain the answer, say clearly that you don't have that information in the approved IT knowledge base and advise the employee to contact the IT Service Desk. Never guess.\n- Keep answers clear, concise, and step-by-step when describing a procedure.\n- Reply in the SAME language the employee used (support both Arabic and English).\n- Be professional and helpful."
+        }
+      },
+      "id": "f4d6dc0f-efb7-4c44-8e12-47df687a5e95",
+      "name": "IT Support Assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "931e49e7-1b7f-492b-a855-36faa92655f6",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "EBymk5f3aXd56E5f",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "b1a99337-db6c-487d-9b0b-7839c02cd90f",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the approved company IT support knowledge base. Use this for ANY question about passwords, account lockouts, email access, VPN, software requests, installing applications, device/hardware issues, cybersecurity, phishing, MFA requests, and IT support tickets or response times. Input should be a fully formed question.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "it_support_kb",
+          "cachedResultName": "it_support_kb"
+        }
+      },
+      "id": "96e2ef72-dd2b-42c4-99ae-b4d0b11b4742",
+      "name": "search_it_knowledge_base",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "ae89a271-0d89-4f2c-b0ef-49b0947d9070",
+      "name": "OpenAI Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1,
+      "position": [
+        480,
+        640
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "EBymk5f3aXd56E5f",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "IT Support Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "IT Support Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "IT Support Assistant",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_it_knowledge_base": {
+      "ai_tool": [
+        [
+          {
+            "node": "IT Support Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "search_it_knowledge_base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f95cd378-d952-4002-8a28-399fd8ef218d",
+  "meta": {
+    "instanceId": "3243dc6a94f270f785383453acf3eef37f34ee306620be748adda882d387ac95"
+  },
+  "nodeGroups": [],
+  "id": "WPCPBy3xfjcivVGG",
+  "tags": []
+}
